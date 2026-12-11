@@ -1,0 +1,56 @@
+name: Native package checks
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, key: linux, arch: linux-x64}
+          - {runner: macos-15, key: mac-arm, arch: darwin-arm64}
+          - {runner: macos-15-intel, key: mac-intel, arch: darwin-x64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Build from verified Electron runtime
+        shell: bash
+        env:
+          KEY: ${{ matrix.key }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          curl -fLsS --retry 3 -o runtime.zip "https://github.com/electron/electron/releases/download/v45.7.0/electron-v45.7.0-${ARCH}.zip"
+          python3 distribution/build_unix.py "$KEY" runtime.zip out
+      - name: Install and launch Debian package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ./out/*.deb xvfb
+          xvfb-run -a sh -ec '/opt/aincrad-pets/aincrad-pets --remote-debugging-port=19287 & pet=$!; trap "kill $pet || true" EXIT; node distribution/smoke.cjs'
+      - name: Launch macOS app and build drag-install disk image
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir image
+          ditto -x -k out/*.zip image
+          "image/Aincrad Desktop Pets.app/Contents/MacOS/Aincrad" --remote-debugging-port=19287 &
+          pet=$!
+          trap 'kill "$pet" 2>/dev/null || true' EXIT
+          node distribution/smoke.cjs
+          ln -s /Applications image/Applications
+          zip=$(find out -name '*.zip')
+          hdiutil create -volname "Aincrad Desktop Pets" -srcfolder image -format UDZO "${zip%.zip}.dmg"
+          hdiutil verify "${zip%.zip}.dmg"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: disk-image-${{ matrix.key }}
+          path: out/*.dmg

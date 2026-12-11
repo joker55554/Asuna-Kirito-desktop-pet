@@ -1,0 +1,4 @@
+root ::= initial kana body [。！？] (body [。！？])*
+initial ::= [一-龯々0-9A-Za-z、]{0,12}
+kana ::= [ぁ-んァ-ヶ]
+body ::= [ぁ-んァ-ヶ一-龯ー々、・〜っ0-9A-Za-z「」『』]{0,180}

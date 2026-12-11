@@ -1,0 +1,17 @@
+/.outfits-work/
+/发布/
+/runtime/
+/角色语音/
+/换装确认画册/审阅记录.json
+/换装确认画册/本机画册连接.js
+/换装确认画册/内页预览.png
+/换装确认画册/*.tmp
+/语音引擎/*
+!/语音引擎/*.py
+!/语音引擎/*.gbnf
+!/语音引擎/licenses/
+/*.exe
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
