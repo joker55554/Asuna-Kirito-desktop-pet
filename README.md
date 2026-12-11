@@ -12,12 +12,15 @@
 | --- | --- | --- |
 | Windows x64 | `Windows-x64-Setup.exe` | 双击运行安装向导，从开始菜单启动。可在 Windows 设置中卸载。 |
 | Windows x64 便携版 | `Windows-x64-Portable.zip` | 整包解压到同一个文件夹，再双击「桐人和亚丝娜.exe」。需要 .NET Framework 4.8。 |
+| macOS 安装镜像 | `macOS-arm64.dmg` 或 `macOS-x64.dmg` | 双击适合芯片的镜像，把应用拖到镜像内的 Applications 快捷方式，再推出镜像。 |
 | macOS · Apple 芯片 | `macOS-arm64.zip` | 解压，把 Aincrad Desktop Pets.app 拖到「应用程序」后打开。 |
 | macOS · Intel 芯片 | `macOS-x64.zip` | 安装方法同上。「关于本机」可以查看芯片类型。 |
 | Debian / Ubuntu x86-64 | `Linux-amd64.deb` | 在下载目录运行 `sudo apt install ./Aincrad-Desktop-Pets-Linux-amd64.deb`，在应用菜单中启动。 |
 | Linux x86-64 便携版 | `Linux-x86_64.tar.gz` | 解压后运行 `./aincrad-pets/aincrad-pets`。依赖 GTK 3、NSS、ALSA 和可用的 Chromium 沙箱。 |
 
 表中列的是文件名后缀。macOS 应用尚未取得开发者签名或 Apple 公证，是否允许运行取决于本机的安全设置。Linux 窗口定位使用 X11，Wayland 会话需要 XWayland，任务栏停靠位置取决于桌面环境报告的工作区。
+
+首发版本已在 Windows x64 验证安装、双角色启动和卸载。Ubuntu 24.04、macOS 15 Intel 和 Apple 芯片的测试均已打开两个角色窗口并加载八套造型，两份 DMG 也已在对应架构挂载验证。[查看原生测试记录](https://github.com/joker55554/Asuna-Kirito-desktop-pet/actions/runs/48740724150)
 
 ## 日语对话
 
