@@ -7,8 +7,8 @@ async function test(tab){
  try{
   const result=new Promise((resolve,reject)=>{ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id===1){if(m.error||m.result?.exceptionDetails)reject(Error(JSON.stringify(m)));else resolve(m.result.result.value);}};});
   ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{awaitPromise:true,returnByValue:true,expression:`(async()=>{
-    for(let i=0;i<100&&!state;i++)await new Promise(r=>setTimeout(r,50));
-    if(!state)return false;
+    for(let i=0;i<200&&(typeof state==='undefined'||!state);i++)await new Promise(r=>setTimeout(r,50));
+    if(typeof state==='undefined'||!state)return false;
     const initial=state;
     for(const key of ['k-sao','k-alo','k-academy','k-ggo','a-sao','a-alo','a-stacia','a-casual']){
       const image=new Image();image.src='assets/'+key+'.png';await image.decode();

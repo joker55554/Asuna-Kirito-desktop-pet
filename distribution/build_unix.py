@@ -73,6 +73,20 @@ def linux(src,dest):
                 target=tmp/"data.tar.gz" if deb else dest/(PREFIX+"Linux-x86_64.tar.gz")
                 prefix="./opt/aincrad-pets/" if deb else "aincrad-pets/"
                 with tarfile.open(target,"w:gz",compresslevel=3) as out:
+                    if deb:
+                        # dpkg expects explicit directory entries before unpacking their children.
+                        names=[prefix+item.filename for item in runtime.infolist() if not item.is_dir()]
+                        names += [prefix+"desktop/"+name for name,_ in appfiles()]
+                        names.append("./usr/share/applications/aincrad-pets.desktop")
+                        parents=set()
+                        for name in names:
+                            parts=name.split("/")
+                            parents.update("/".join(parts[:i]) for i in range(2,len(parts)))
+                        for parent in sorted(parents,key=lambda name:(name.count("/"),name)):
+                            entry=tarfile.TarInfo(parent)
+                            entry.type=tarfile.DIRTYPE
+                            entry.mode=0o755
+                            out.addfile(entry)
                     for item in runtime.infolist():
                         if item.is_dir():continue
                         mode=item.external_attr>>16
