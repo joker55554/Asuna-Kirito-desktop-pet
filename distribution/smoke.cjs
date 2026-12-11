@@ -26,7 +26,14 @@ async function test(tab){
  for(let i=0;i<60;i++){
    let tabs;try{tabs=await(await fetch('http://127.0.0.1:19287/json/list')).json();}catch{await sleep(500);continue;}
    const pets=tabs.filter(t=>t.type==='page'&&t.url.endsWith('/pet.html'));
-   if(pets.length===2){assert.deepEqual((await Promise.all(pets.map(test))).sort(),['a-sao','k-sao']);console.log('Both pet windows rendered; eight costume sheets decoded.');return;}
+   if(pets.length===2){
+     try {
+       assert.deepEqual((await Promise.all(pets.map(test))).sort(),['a-sao','k-sao']);
+       console.log('Both pet windows rendered; eight costume sheets decoded.');return;
+     } catch(error) {
+       if(!error.message.includes('context was destroyed'))throw error;
+     }
+   }
    await sleep(500);
  }throw Error('Both pet windows did not open');
 })().catch(e=>{console.error(e);process.exitCode=1;});

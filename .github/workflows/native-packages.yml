@@ -45,10 +45,20 @@ jobs:
           pet=$!
           trap 'kill "$pet" 2>/dev/null || true' EXIT
           node distribution/smoke.cjs
+          kill "$pet" || true
+          wait "$pet" || true
+          trap - EXIT
           ln -s /Applications image/Applications
           zip=$(find out -name '*.zip')
           hdiutil create -volname "Aincrad Desktop Pets" -srcfolder image -format UDZO "${zip%.zip}.dmg"
-          hdiutil verify "${zip%.zip}.dmg"
+          mount=$(mktemp -d)
+          for i in 1 2 3 4 5; do
+            if hdiutil attach -readonly -verify -nobrowse -mountpoint "$mount" "${zip%.zip}.dmg"; then break; fi
+            sleep 3
+          done
+          test -x "$mount/Aincrad Desktop Pets.app/Contents/MacOS/Aincrad"
+          test -L "$mount/Applications"
+          hdiutil detach "$mount"
       - uses: actions/upload-artifact@v4
         if: runner.os == 'macOS'
         with:
